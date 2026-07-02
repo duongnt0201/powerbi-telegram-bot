@@ -1,0 +1,18 @@
+# Environment & Configuration
+.env
+
+# Python runtime cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Logs
+*.log
+bot_stderr.log
+bot_stdout.log
+
+# Virtual environment
+venv/
+.venv/
+env/
+ENV/

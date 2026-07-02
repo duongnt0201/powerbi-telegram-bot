@@ -1,0 +1,10 @@
+python-telegram-bot>=21.0
+google-generativeai>=0.8.6
+python-dotenv
+pandas
+pydantic
+anthropic
+groq
+msal
+requests
+PyYAML
