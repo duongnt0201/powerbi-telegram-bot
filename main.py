@@ -485,7 +485,7 @@ def lookup_report_ids(keyword: str = None, **kwargs) -> str:
 
     clean_keyword = str(keyword or "").strip()
     if not clean_keyword:
-        return "ℹ️ Cú pháp: <code>/id &lt;từ khóa&gt;</code> (ví dụ: <code>/id tutor</code>)."
+        return "ℹ️ Cú pháp: <code>/id &lt;từ khóa&gt;</code> (ví dụ: <code>/id revenue</code>)."
 
     keyword_low = clean_keyword.lower()
     found = []
@@ -626,7 +626,7 @@ GROQ_TOOLS = [
                 "type": "object",
                 "properties": {
                     "report_name": {"type": "string", "description": "Tên báo cáo hoặc link app.powerbi.com sếp muốn refresh"},
-                    "report_id": {"type": "string", "description": "ID ổn định của báo cáo, ví dụ RPT-CRM3-A12F9C"},
+                    "report_id": {"type": "string", "description": "ID ổn định của báo cáo, ví dụ FIN.0.1"},
                 },
             },
         },
@@ -766,7 +766,8 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 {"role": "user", "content": user_text},
             ]
 
-            response = groq_client.chat.completions.create(
+            response = await asyncio.to_thread(
+                groq_client.chat.completions.create,
                 model="llama-3.3-70b-versatile",
                 messages=messages,
                 tools=GROQ_TOOLS,
@@ -789,7 +790,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                     elif func_name == "refresh_powerbi_dataset":
                         result = await refresh_powerbi_dataset(bot=context.bot, **func_args)
                     elif func_name == "get_dashboard_status":
-                        result = get_dashboard_status(**func_args)
+                        result = await asyncio.to_thread(get_dashboard_status_cached, **func_args)
                     else:
                         result = "Error: Tool not found."
 
@@ -802,7 +803,8 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                         }
                     )
 
-                final_response = groq_client.chat.completions.create(
+                final_response = await asyncio.to_thread(
+                    groq_client.chat.completions.create,
                     model="llama-3.3-70b-versatile",
                     messages=messages,
                 )
@@ -820,7 +822,8 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 "- Kiểm tra tình hình, tỷ lệ thành công, báo cáo lỗi -> chạy `get_dashboard_status`.\n"
                 "TUYỆT ĐỐI KHÔNG BẢO NGƯỜI DÙNG TỰ GÕ LỆNH CHẠY TOOL."
             )
-            response = chat.send_message(
+            response = await asyncio.to_thread(
+                chat.send_message,
                 gemini_prompt,
                 tools=[list_powerbi_resources, refresh_powerbi_dataset, get_dashboard_status],
             )
@@ -840,11 +843,12 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
                 elif func_name == "refresh_powerbi_dataset":
                     result = await refresh_powerbi_dataset(bot=context.bot, **func_args)
                 elif func_name == "get_dashboard_status":
-                    result = get_dashboard_status(**func_args)
+                    result = await asyncio.to_thread(get_dashboard_status_cached, **func_args)
                 else:
                     result = "Lỗi"
 
-                final_response = chat.send_message(
+                final_response = await asyncio.to_thread(
+                    chat.send_message,
                     [{"function_response": {"name": func_name, "response": {"result": result}}}]
                 )
                 answer = final_response.text
@@ -876,7 +880,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "/id - Tra cứu report_id theo từ khóa.\n"
         "/status - Xem trạng thái refresh PowerBI hiện tại.\n"
         "/start - Khởi động lại bot.\n\n"
-        "💡 <i>Ví dụ chat: 'Refresh Tutor', 'Refresh RPT-CRM3-A12F9C', '/id tutor'</i>"
+        "💡 <i>Ví dụ chat: 'Refresh Revenue', 'Refresh FIN.0.1', '/id marketing'</i>"
     )
     await _reply_html_safely(update.message, msg)
 

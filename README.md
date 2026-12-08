@@ -12,9 +12,10 @@ Hệ thống tích hợp các mô hình ngôn ngữ lớn (LLM) để hiểu cá
 
 1. **Hiểu Câu Lệnh Tự Nhiên (NLP Integration):** Sử dụng các API của **Gemini** hoặc **Groq** để nhận diện ý định (Intent) của người dùng từ văn bản tự nhiên, sau đó gọi các chức năng tương ứng mà không cần nhớ cú pháp câu lệnh cứng nhắc.
 2. **Quản Lý Refresh Tiện Lợi:**
-   - `/list`: Hiển thị danh sách các Workspace và Dataset được phân quyền theo dõi.
-   - `/status <report_id>`: Kiểm tra trạng thái và lịch sử refresh của báo cáo cụ thể.
-   - `/refresh <report_id>`: Kích hoạt làm mới dataset tức thì từ xa.
+   - `/list [số | từ khóa]`: Hiển thị danh sách Workspace, báo cáo trong một Workspace, hoặc tìm báo cáo theo từ khóa.
+   - `/id <từ khóa>`: Tra cứu mã báo cáo (report_id) theo tên.
+   - `/status`: Tổng hợp tỷ lệ refresh thành công và danh sách báo cáo lỗi (đọc từ Power BI Refresh Monitor).
+   - Refresh bằng tin nhắn tự nhiên, theo mã (`Refresh FIN.0.1`), theo tên (`Refresh Revenue`) hoặc dán link `app.powerbi.com`. Bot tự theo dõi và báo khi refresh xong hoặc lỗi.
 3. **Phân Quyền Chi Tiết (Access Control):** Cho phép giới hạn danh sách người dùng được phép tương tác (`ALLOWED_CHAT_IDS`) và phân chia quyền truy cập báo cáo theo từng Workspace.
 4. **Xác Thực Doanh Nghiệp An Toàn:** Sử dụng thư viện `msal` xác thực qua Client ID & Client Secret của Azure AD App Registration với đầy đủ chứng chỉ quyền hạn cần thiết.
 
@@ -47,7 +48,7 @@ Tạo file `.env` từ file `.env.example` và điền đầy đủ các thông 
 - `PBI_TENANT_ID`, `PBI_CLIENT_ID`, `PBI_CLIENT_SECRET`: Thông tin xác thực Azure AD.
 
 #### 2. Cấu hình Danh sách Báo cáo
-Sửa file `pbi_configs.py` để định nghĩa các Workspace và Dataset cần quản lý kèm mã `report_id` tương ứng (ví dụ: `0A.0.1`, `1A.0.2`...) để viết lệnh tắt nhanh.
+Sửa file `pbi_configs.py` để định nghĩa các Workspace và Dataset cần quản lý kèm mã `report_id` tương ứng (ví dụ: `FIN.0.1`, `MKT.0.2`...) để viết lệnh tắt nhanh.
 
 #### 3. Chạy ứng dụng
 ```bash
@@ -64,15 +65,16 @@ python main.py
 
 **Power BI Telegram Bot** is an automation utility that enables users to monitor and refresh Power BI reports directly via Telegram chat.
 
-By integrating Large Language Models (LLMs) like Gemini and Groq, the bot understands natural language commands (e.g., *"Refresh sales report"* or *"Check status of HR dashboard"*) and translates them into secure API calls against the Microsoft Power BI service.
+By integrating Large Language Models (LLMs) like Gemini and Groq, the bot understands natural language commands (e.g., *"Refresh revenue report"* or *"Which reports failed today?"*) and translates them into secure API calls against the Microsoft Power BI service.
 
 ### 🌟 Key Features
 
 1. **Natural Language Understanding (NLP):** Integrates **Gemini** and **Groq** APIs to extract intent and entities from plain text, mapping chat messages to specific dataset actions.
 2. **Comprehensive Command Set:**
-   - `/list`: Lists all configured workspaces and datasets authorized for the user.
-   - `/status <report_id>`: Check the history and current refresh state of a specific report.
-   - `/refresh <report_id>`: Remotely trigger an instant data refresh.
+   - `/list [number | keyword]`: Lists authorized workspaces, the reports in one workspace, or reports matching a keyword.
+   - `/id <keyword>`: Looks up a report's short code (report_id) by name.
+   - `/status`: Summarizes the refresh success rate and failed reports (read from Power BI Refresh Monitor).
+   - Refresh through plain chat by code (`Refresh FIN.0.1`), by name (`Refresh Revenue`) or by pasting an `app.powerbi.com` link. The bot polls the refresh and reports when it completes or fails.
 3. **Granular Access Control:** Restricts bot access using `ALLOWED_CHAT_IDS` and maps workspace access to prevent unauthorized users from viewing or triggering reports.
 4. **Secure OAuth Authentication:** Uses Microsoft's official `msal` library to log into Azure AD App Registrations via client credentials safely.
 
@@ -86,7 +88,7 @@ Create a `.env` file from `.env.example` and provide your credentials:
 - `PBI_TENANT_ID`, `PBI_CLIENT_ID`, `PBI_CLIENT_SECRET`: Active Directory App registration credentials.
 
 #### 2. Workspace Mapping
-Edit `pbi_configs.py` to structure your Workspaces, Datasets, and assign human-friendly short codes (e.g., `0A.0.1`, `1A.0.2`).
+Edit `pbi_configs.py` to structure your Workspaces, Datasets, and assign human-friendly short codes (e.g., `FIN.0.1`, `MKT.0.2`).
 
 #### 3. Launch the Bot
 ```bash
@@ -104,7 +106,7 @@ python main.py
 - **Core:** Python 3.9+, python-telegram-bot (v21)
 - **Natural Language:** Google Generative AI (Gemini API), Groq Cloud API
 - **Auth:** MSAL (Microsoft Authentication Library)
-- **Data & Config:** Pandas, Dotenv, PyYAML
+- **Config:** python-dotenv
 
 ```
 powerbi-telegram-bot/
